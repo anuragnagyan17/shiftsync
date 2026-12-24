@@ -1,0 +1,35 @@
+{% extends "roster/base.html" %}
+{% load roster_extras static %}
+{% block title %}Dashboard &middot; ShiftSync{% endblock %}
+{% block content %}
+<h1>{{ greeting }}, {{ user.first_name|default:user.username }}</h1>
+<p class="muted" style="margin:0 0 16px">{{ day|date:"l, j F" }}.
+  {% if short %}{{ short|length }} shift{{ short|length|pluralize }} need{{ short|length|pluralize:"s," }} attention this week.{% else %}Every shift this week is covered.{% endif %}</p>
+<div class="pills">
+  {% for p in pills %}<a class="pill{% if p.on %} on{% endif %}" href="?day={{ p.date|date:'Y-m-d' }}">{{ p.date|date:"D" }}<b>{{ p.date|date:"j" }}</b>{% if p.short %}<i title="Short of staff"></i>{% else %}&nbsp;{% endif %}</a>{% endfor %}
+</div>
+<div class="cols">
+  <div>
+    {% for item in items %}
+    <div class="shiftcard">
+      <span class="bar {% if item.missing %}short{% else %}{{ item.kind }}{% endif %}"></span>
+      <div class="info"><div class="t">{{ item.kind|capfirst }}, {{ item.shift.role }}</div>
+        <div class="muted small">{{ item.shift.start|time:"H:i" }} to {{ item.shift.end|time:"H:i" }}{% if item.next_day %} (next day){% endif %}</div></div>
+      <div>{% for p in item.staff %}<span class="av {{ p|tone }}" title="{{ p }}">{{ p|initials }}</span>{% endfor %}</div>
+      <span class="small" style="min-width:54px;text-align:right;color:{% if item.missing %}var(--bad){% else %}var(--ok){% endif %}">{{ item.staff|length }} of {{ item.shift.required_staff }}</span>
+    </div>
+    {% empty %}<div class="card muted">No shifts on this day.</div>{% endfor %}
+  </div>
+  <div>
+    <div class="card flat"><h2>Needs attention</h2>
+      {% for item in short %}<div class="attn"><i style="color:var(--bad)">!</i><span>{{ item.date|date:"D j M" }}, {{ item.shift.start|time:"H:i" }} {{ item.shift.role|lower }} shift needs {{ item.missing }} more</span></div>{% endfor %}
+      {% if pending_count %}<div class="attn"><i style="color:#d97706">&bull;</i><span><a href="{% url 'web-leave' %}">{{ pending_count }} leave request{{ pending_count|pluralize }}</a> waiting</span></div>{% endif %}
+      {% if not short and not pending_count %}<p class="muted" style="margin:0">Nothing needs your attention.</p>{% endif %}
+    </div>
+    <div class="stat" style="margin-bottom:16px"><div class="l">Slots filled this week</div><div class="n">{{ filled }} of {{ total }}</div></div>
+    <form method="post" action="{% url 'web-roster-generate' %}">{% csrf_token %}<input type="hidden" name="workspace_id" value="{{ request.org }}">
+      <input type="hidden" name="week" value="{{ monday|date:'Y-m-d' }}"><input type="hidden" name="next" value="dashboard"><input type="hidden" name="day" value="{{ day|date:'Y-m-d' }}">
+      <button class="btn block" type="submit">Generate roster for this week</button></form>
+  </div>
+</div>
+{% endblock %}

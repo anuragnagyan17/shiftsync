@@ -1,0 +1,7 @@
+{% extends "roster/base.html" %}
+{% block title %}No access &middot; ShiftSync{% endblock %}
+{% block content %}
+<div class="card center" style="max-width:520px;margin:50px auto"><h1>You don't have access to this page</h1><p class="muted">This page is only for a different role, for example managers.</p><a class="btn" href="{% url 'dashboard' %}">Back to my dashboard</a></div>
+{% endblock %}
+
+{% block payload %}{% with error_page="403" %}{{ block.super }}{% endwith %}{% endblock %}

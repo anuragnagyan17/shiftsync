@@ -1,0 +1,114 @@
+/* Import utilities without Preflight to preserve native controls and the Django fallback. */
+@layer theme, base, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./";
+@source not "./shared/ui/components.test.js";
+@theme inline {
+  --color-card: var(--paper);
+  --color-foreground: var(--ink);
+  --color-background: var(--page);
+  --color-muted-foreground: var(--sub);
+  --color-border: var(--line);
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+  --color-secondary: var(--soft);
+  --color-success: var(--green);
+  --color-success-soft: var(--sea);
+  --color-warning: var(--sun);
+  --color-warning-soft: var(--sand);
+  --color-info-soft: var(--sky);
+  --color-info: var(--ocean);
+}
+
+@layer base {
+  #react-root {
+    --paper: #fff;
+    --page: #f6f7fb;
+    --ink: #181d34;
+    --sub: #69728a;
+    --line: #e5e8f0;
+    --primary: #604ae3;
+    --accent: #5740d2;
+    --soft: #efecff;
+    --green: #117659;
+    --sea: #dcf7ec;
+    --sun: #a55412;
+    --sand: #fff1de;
+    --sky: #e8f1ff;
+    --ocean: #2764bf;
+    --radius: 17px;
+    font:
+      14px/1.5 -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      system-ui,
+      sans-serif;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    background: var(--page);
+    min-height: 100vh;
+    font-variant-numeric: tabular-nums;
+  }
+  #react-root:empty {
+    display: none;
+  }
+  html[data-theme="brand"] #react-root {
+    --primary: #1960d4;
+    --accent: #1557c6;
+    --soft: #e4efff;
+    --page: #eff5ff;
+  }
+  html[data-theme="dark"] #react-root {
+    color-scheme: dark;
+    --page: #101222;
+    --ink: #f0f1fb;
+    --paper: #191e31;
+    --line: #303650;
+    --sub: #a3adc6;
+    --primary: #745fe9;
+    --accent: #bbadff;
+    --soft: #30294d;
+    --sea: #163934;
+    --green: #77e6bf;
+    --sand: #443025;
+    --sun: #ffc690;
+    --sky: #1e3353;
+    --ocean: #9cc8ff;
+  }
+
+  body,
+  #react-root :is(h1, h2, p, form) {
+    margin: 0;
+  }
+  #react-root a {
+    color: inherit;
+    text-decoration: none;
+  }
+  #react-root * {
+    box-sizing: border-box;
+  }
+  #react-root :is(input, textarea, select, button) {
+    font-family: inherit;
+    line-height: inherit;
+  }
+  #react-root .lucide {
+    width: 17px;
+    height: 17px;
+    stroke-width: 1.9;
+    flex: none;
+  }
+  #react-root :focus-visible {
+    outline: 3px solid #8a80fa;
+    outline-offset: 2px;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}

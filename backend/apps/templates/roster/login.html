@@ -1,0 +1,27 @@
+{% extends "roster/base.html" %}
+{% load static %}
+{% block title %}Log in &middot; ShiftSync{% endblock %}
+{% block nav %}{% endblock %}
+{% block body %}
+<div class="split">
+  <div class="left">
+    <a class="brand" href="{% url 'home' %}" style="color:var(--accent-ink)!important"><img src="{% static 'roster/logo.svg' %}" alt="">ShiftSync</a>
+    <h2>Plan the week.<br>Keep it fair.</h2>
+    <div class="ck">Shifts filled in one click</div><div class="ck">Leave requests with approvals</div><div class="ck">Proper rest between shifts</div>
+    <div style="margin-top:auto" class="small">Staff scheduling made simple</div>
+  </div>
+  <div class="right">
+    <h1>Welcome back</h1><p class="muted" style="margin:0 0 18px">Log in to see your roster</p>
+    <form method="post" class="formgrid">
+      {% csrf_token %}
+      {% if form.errors %}<div class="msg error">Wrong username or password.</div>{% endif %}
+      <label for="id_username">Username</label>{{ form.username }}
+      <label for="id_password">Password</label>{{ form.password }}
+      <input type="hidden" name="next" value="{{ next }}">
+      <p><button class="btn block" type="submit">Log in</button></p>
+    </form>
+    <p class="muted small card flat">Demo (after <code>seed_demo</code>): employee <code>rahul</code>, password <code>Demo@12345</code>. Managers use the superuser account.</p>
+    <p class="small"><a href="{% url 'home' %}">Back to home</a></p>
+  </div>
+</div>
+{% endblock %}

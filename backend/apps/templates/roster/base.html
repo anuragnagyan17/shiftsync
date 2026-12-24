@@ -1,0 +1,27 @@
+{% load static workspace %}<!doctype html>
+<html lang="en" data-theme="tint">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}ShiftSync{% endblock %}</title>
+<link rel="icon" type="image/svg+xml" href="{% static 'roster/favicon.svg' %}">
+<script>(function(){try{var t=localStorage.getItem("shiftsync-theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="{% static 'roster/site.css' %}">
+</head>
+<body>
+{% block payload %}{% workspace as data %}{{ data|json_script:"workspace-data" }}{% endblock %}
+<div id="react-root"></div>
+<link rel="stylesheet" href="{% static 'dashboard/style.css' %}">
+<script type="module" src="{% static 'dashboard/main.js' %}"></script>
+<div id="legacy">
+{% block nav %}{% include "roster/_nav.html" %}{% endblock %}
+{% if messages %}<div class="msgs">{% for message in messages %}<div class="msg {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+{% block body %}<main class="container{% block wrap %}{% endblock %}">{% block content %}{% endblock %}</main>{% endblock %}
+<script>
+(function(){var themes=["tint","dark","brand"],names={tint:"Soft tint",dark:"Dark",brand:"Blue"},b=document.getElementById("theme-btn");if(!b)return;
+function cur(){return document.documentElement.getAttribute("data-theme")||"tint";}
+function label(){b.textContent="Theme: "+(names[cur()]||"Soft tint");}
+b.addEventListener("click",function(){var n=themes[(themes.indexOf(cur())+1)%themes.length];document.documentElement.setAttribute("data-theme",n);try{localStorage.setItem("shiftsync-theme",n);}catch(e){}label();});label();})();
+</script>
+</div></body>
+</html>

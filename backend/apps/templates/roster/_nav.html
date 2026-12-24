@@ -1,0 +1,26 @@
+{% load static roster_extras %}{% with page=request.resolver_match.url_name %}
+<header class="nav">
+  <a class="brand" href="{% url 'home' %}"><img src="{% static 'roster/logo.svg' %}" alt="">ShiftSync</a>
+  {% if user.is_authenticated %}
+    {% if 'schedule' in request.permissions %}
+      <a href="{% url 'dashboard' %}"{% if page == 'dashboard' %} class="on"{% endif %}>Dashboard</a>
+      <a href="{% url 'web-roster' %}"{% if page == 'web-roster' %} class="on"{% endif %}>Roster</a>
+      {% pending_leave_count request.org as pending %}
+      <a href="{% url 'web-leave' %}"{% if page == 'web-leave' %} class="on"{% endif %}>Leave{% if pending %}<span class="badge-n">{{ pending }}</span>{% endif %}</a>
+      <a href="{% url 'web-insights' %}"{% if page == 'web-insights' %} class="on"{% endif %}>Insights</a>
+    {% endif %}
+    {% if request.profile %}<a href="{% url 'web-my-shifts' %}"{% if page == 'web-my-shifts' %} class="on"{% endif %}>My shifts</a>{% endif %}
+    <span class="spacer"></span>
+    <button type="button" id="theme-btn" class="link-btn theme-btn" title="Change colour theme">Theme</button>
+    <span class="av t0" style="border:0" title="{{ user.get_full_name|default:'Account' }}">{{ user|initials }}</span>
+    <span class="muted small">{{ user.get_full_name|default:user.username }}{% if 'schedule' in request.permissions %} (manager){% endif %}</span>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-btn" type="submit">Log out</button></form>
+  {% else %}
+    <span class="spacer"></span>
+    <button type="button" id="theme-btn" class="link-btn theme-btn" title="Change colour theme">Theme</button>
+    <a href="{% url 'home' %}#how">How it works</a>
+    <a href="{% url 'home' %}#faq">FAQ</a>
+    <a class="btn sm" style="color:#fff" href="{% url 'login' %}">Log in</a>
+  {% endif %}
+</header>
+{% endwith %}

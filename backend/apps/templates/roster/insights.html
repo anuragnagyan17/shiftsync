@@ -1,0 +1,23 @@
+{% extends "roster/base.html" %}
+{% block title %}Insights &middot; ShiftSync{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>Insights</h1><div class="muted">How complete and fair the week of {{ monday|date:"j M" }} to {{ sunday|date:"j M Y" }} is</div></div>
+  <a class="btn ghost" href="?week={{ prev_week|date:'Y-m-d' }}">Previous</a><a class="btn ghost" href="?week={{ next_week|date:'Y-m-d' }}">Next</a></div>
+<div class="stats">
+  <div class="stat"><div class="n">{{ audit.filled_slots }} / {{ audit.total_slots }}</div><div class="l">staff slots covered</div></div>
+  <div class="stat"><div class="n" style="color:{% if audit.violations %}var(--bad){% else %}var(--ok){% endif %}">{{ audit.violations|length }}</div><div class="l">rule violations</div></div>
+  <div class="stat"><div class="n">{{ low|floatformat:"-1" }} to {{ high|floatformat:"-1" }} h</div><div class="l">hours spread across staff</div></div>
+  <div class="stat"><div class="n">{% if audit.busiest_night %}{{ audit.busiest_night.1 }}{% else %}0{% endif %}</div><div class="l">{% if audit.busiest_night %}most night shifts, {{ audit.busiest_night.0 }}{% else %}night shifts for anyone{% endif %}</div></div>
+</div>
+<div class="grid2">
+  <div class="card"><h2>Hours per employee</h2>
+    <div class="hbar">{% for b in bars %}<span>{{ b.employee.user.first_name|default:b.employee.user.username }}</span><div class="track"><div class="fill{% if b.pct >= 100 %} full{% endif %}" style="width:{{ b.pct }}%"></div></div><span class="muted">{{ b.hours|floatformat:"-1" }} of {{ b.cap }}</span>{% empty %}<span class="muted">No employees yet.</span>{% endfor %}</div></div>
+  <div class="card"><h2>Coverage by shift and day</h2>
+    <div class="heat"><span></span>{% for d in audit.days %}<span>{{ d|date:"D" }}</span>{% endfor %}
+      {% for kind, states in audit.coverage %}<span style="text-align:left">{{ kind|capfirst }}</span>{% for s in states %}<i class="{% if s == 'ok' %}g{% elif s == 'short' %}r{% else %}none{% endif %}" title="{{ s|capfirst }}"></i>{% endfor %}{% endfor %}</div>
+    <p class="muted small" style="margin:10px 0 0">Green fully staffed, red short of staff, grey no shift.</p></div>
+</div>
+<div class="card"><h2>Rule check</h2>
+  {% if audit.violations %}{% for v in audit.violations %}<div class="attn"><i style="color:var(--bad)">!</i><span>{{ v }}</span></div>{% endfor %}
+  {% else %}<p style="margin:0"><span class="chip g">All clear</span> <span class="muted">Role, leave, rest, weekly hours and staffing limits are respected for every assignment this week.</span></p>{% endif %}</div>
+{% endblock %}

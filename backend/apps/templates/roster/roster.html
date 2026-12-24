@@ -1,0 +1,38 @@
+{% extends "roster/base.html" %}
+{% load roster_extras %}
+{% block title %}Roster &middot; ShiftSync{% endblock %}
+{% block content %}
+<div class="head">
+  <div class="grow"><h1>Weekly roster</h1><div class="muted">{{ monday|date:"j M" }} to {{ sunday|date:"j M Y" }}</div></div>
+  <a class="btn ghost" href="?week={{ prev_week|date:'Y-m-d' }}{% if role %}&role={{ role.pk }}{% endif %}">Previous</a>
+  <a class="btn ghost" href="?week={{ next_week|date:'Y-m-d' }}{% if role %}&role={{ role.pk }}{% endif %}">Next</a>
+  <form method="post" action="{% url 'web-roster-generate' %}" style="margin:0">{% csrf_token %}<input type="hidden" name="workspace_id" value="{{ request.org }}"><input type="hidden" name="week" value="{{ monday|date:'Y-m-d' }}"><button class="btn" type="submit">Generate roster</button></form>
+</div>
+<div class="stats">
+  <div class="stat"><div class="n">{% if fill_rate is None %}&ndash;{% else %}{{ fill_rate }}%{% endif %}</div><div class="l">slots filled</div></div>
+  <div class="stat"><div class="n">{{ filled }} / {{ total }}</div><div class="l">staff slots this week</div></div>
+  <div class="stat"><div class="n">{{ pending_count }}</div><div class="l"><a href="{% url 'web-leave' %}">pending leave requests</a></div></div>
+</div>
+<div class="tabs">{% for r in roles %}<a class="btn sm {% if r.pk == role.pk %}{% else %}ghost{% endif %}" href="?week={{ monday|date:'Y-m-d' }}&role={{ r.pk }}">{{ r.name }}</a>{% endfor %}</div>
+<div class="card">
+  <table class="matrix">
+    <colgroup><col style="width:17%">{% for d in days %}<col>{% endfor %}<col style="width:8%"></colgroup>
+    <tr class="muted small"><th>Employee</th>{% for d in days %}<th>{{ d|date:"D j" }}</th>{% endfor %}<th>Hours</th></tr>
+    {% for row in rows %}
+    <tr>
+      <td class="who" title="{{ row.employee }}">{{ row.employee }}</td>
+      {% for c in row.cells %}<td>
+        {% if c.shifts %}{% for s in c.shifts %}<div class="cell {% if c.leave == 'approved' %}r{% elif s.kind == 'morning' %}g{% elif s.kind == 'evening' %}b{% else %}d{% endif %}" title="{% if c.leave == 'approved' %}On approved leave: {% endif %}{{ s.shift }}">{{ s.kind|capfirst }}<small>{{ s.shift.start|time:"H:i" }}-{{ s.shift.end|time:"H:i" }}</small></div>{% endfor %}
+        {% elif c.leave == 'approved' %}<div class="cell w">Leave</div>
+        {% elif c.leave == 'pending' %}<div class="cell pending">Leave?</div>
+        {% else %}<div class="cell empty"></div>{% endif %}
+      </td>{% endfor %}
+      <td class="small" style="{% if row.over %}color:var(--bad);font-weight:700{% endif %}">{{ row.hours|floatformat:"-1" }}</td>
+    </tr>
+    {% empty %}<tr><td colspan="9" class="muted" style="padding:14px 0;text-align:left">No employees with this role yet.</td></tr>{% endfor %}
+  </table>
+  <p class="muted small" style="margin:10px 0 0">Green morning, blue evening, dark night, amber leave, dashed leave request waiting for a decision, red a shift on approved leave.</p>
+</div>
+{% if short %}<div class="card flat"><h2>Short of staff this week</h2>
+  {% for item in short %}<div class="attn"><i style="color:var(--bad)">!</i><span>{{ item.date|date:"D j M" }}, {{ item.shift.start|time:"H:i" }} to {{ item.shift.end|time:"H:i" }}, {{ item.shift.role|lower }}: needs {{ item.missing }} more</span></div>{% endfor %}</div>{% endif %}
+{% endblock %}

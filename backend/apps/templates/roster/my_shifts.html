@@ -1,0 +1,26 @@
+{% extends "roster/base.html" %}
+{% load roster_extras %}
+{% block title %}My shifts &middot; ShiftSync{% endblock %}
+{% block wrap %} narrow{% endblock %}
+{% block content %}
+<div class="head"><span class="av {{ employee|tone }}" style="width:44px;height:44px;font-size:.9rem;border:0">{{ employee|initials }}</span>
+  <div class="grow"><h1>Hi, {{ user.first_name|default:user.username }}</h1><div class="muted small">{{ employee.role }}, up to {{ employee.max_hours_per_week }} h a week</div></div></div>
+{% if next_shift %}<div class="next"><div class="small">Next shift</div><div class="big">{{ next_shift.start|date:"l, j M" }}, {{ next_shift.start|time:"H:i" }}</div>
+  <div class="small">{{ next_shift.start|time:"H:i" }} to {{ next_shift.end|time:"H:i" }}, {{ next_shift.role }}</div></div>
+<div class="card"><div style="display:flex;justify-content:space-between" class="small"><span class="muted">Hours scheduled that week</span><span>{{ week_hours|floatformat:"-1" }} of {{ employee.max_hours_per_week }} h</span></div>
+  <div class="track" style="margin-top:6px"><div class="fill" style="width:{{ week_pct }}%"></div></div></div>
+{% else %}<div class="next">No upcoming shifts yet. Your manager will add them once the roster is generated.</div>{% endif %}
+<div class="card"><h2>Upcoming shifts</h2>
+  <table>{% for shift in shifts %}<tr><td style="width:96px"><b>{{ shift.start|date:"D, j M" }}</b></td><td>{{ shift.start|time:"H:i" }} to {{ shift.end|time:"H:i" }}</td>
+    <td><span class="chip {% with k=shift|kind %}{% if k == 'morning' %}g{% elif k == 'evening' %}b{% else %}d{% endif %}{% endwith %}">{{ shift|kind|capfirst }}</span></td>
+    <td class="muted small">{% for a in shift.assignments.all %}{% if a.employee_id != employee.id %}{{ a.employee }}{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}</td></tr>
+  {% empty %}<tr><td class="muted">Nothing scheduled.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Request leave</h2>
+  <form method="post" class="formgrid">{% csrf_token %}<input type="hidden" name="workspace_id" value="{{ request.org }}">{{ form.non_field_errors }}
+    <div class="grid2"><div><label for="id_start_date">From</label>{{ form.start_date }}{{ form.start_date.errors }}</div><div><label for="id_end_date">To</label>{{ form.end_date }}{{ form.end_date.errors }}</div></div>
+    <label for="id_reason">Reason</label>{{ form.reason }}
+    <p><button class="btn" type="submit">Send request</button></p></form></div>
+<div class="card"><h2>My leave requests</h2>
+  <table>{% for leave in leaves %}<tr><td>{{ leave.start_date|date:"j M" }} to {{ leave.end_date|date:"j M Y" }}</td><td style="text-align:right"><span class="chip {% if leave.status == 'approved' %}g{% elif leave.status == 'rejected' %}r{% else %}w{% endif %}">{{ leave.get_status_display }}</span></td></tr>
+  {% empty %}<tr><td class="muted">No requests yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

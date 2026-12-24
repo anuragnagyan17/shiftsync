@@ -1,0 +1,20 @@
+{% extends "roster/base.html" %}
+{% load roster_extras %}
+{% block title %}Leave requests &middot; ShiftSync{% endblock %}
+{% block content %}
+<h1>Leave requests</h1><p class="muted" style="margin:0 0 16px">Approve or reject. After approving, regenerate the roster for the affected weeks.</p>
+<div class="card"><h2>Pending ({{ pending|length }})</h2>
+  <table>
+    {% for leave in pending %}<tr>
+      <td style="width:44px"><span class="av {{ leave.employee|tone }}" style="border:0">{{ leave.employee|initials }}</span></td>
+      <td><div>{{ leave.employee }}, {{ leave.employee.role|lower }}</div><div class="muted small">{{ leave.start_date|date:"j M" }} to {{ leave.end_date|date:"j M Y" }}{% if leave.reason %}, {{ leave.reason }}{% endif %}</div></td>
+      <td style="white-space:nowrap;text-align:right">
+        <form method="post" action="{% url 'web-leave-decide' leave.pk 'approve' %}" style="display:inline">{% csrf_token %}<input type="hidden" name="workspace_id" value="{{ request.org }}"><button class="btn sm ok" type="submit">Approve</button></form>
+        <form method="post" action="{% url 'web-leave-decide' leave.pk 'reject' %}" style="display:inline">{% csrf_token %}<input type="hidden" name="workspace_id" value="{{ request.org }}"><button class="btn sm bad" type="submit">Reject</button></form></td>
+    </tr>{% empty %}<tr><td class="muted">Nothing is waiting for a decision.</td></tr>{% endfor %}
+  </table>
+</div>
+<div class="card"><h2>Recently decided</h2>
+  <table>{% for leave in decided %}<tr><td>{{ leave.employee }}</td><td class="muted">{{ leave.start_date|date:"j M" }} to {{ leave.end_date|date:"j M Y" }}</td><td style="text-align:right"><span class="chip {% if leave.status == 'approved' %}g{% else %}r{% endif %}">{{ leave.get_status_display }}</span></td></tr>
+  {% empty %}<tr><td class="muted">None yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

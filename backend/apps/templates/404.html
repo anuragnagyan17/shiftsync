@@ -1,0 +1,7 @@
+{% extends "roster/base.html" %}
+{% block title %}Page not found &middot; ShiftSync{% endblock %}
+{% block content %}
+<div class="card center" style="max-width:520px;margin:50px auto"><h1>Page not found</h1><p class="muted">That page doesn't exist. It may have moved.</p><a class="btn" href="{% url 'home' %}">Go to the home page</a></div>
+{% endblock %}
+
+{% block payload %}{% with error_page="404" %}{{ block.super }}{% endwith %}{% endblock %}
