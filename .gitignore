@@ -24,7 +24,6 @@ backend/apps/static/dashboard/
 
 # Node / Vite Frontend
 node_modules/
-frontend/build/
 dist/
 *.log
 npm-debug.log*
